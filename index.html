@@ -462,7 +462,18 @@ html, body, #screen, #screen *, button { touch-action: manipulation; }
 #screen .tree-backup #tree-scene{flex:1 1 0;min-height:100px;display:flex;align-items:center;justify-content:center}
 #screen .tree-backup #tree-scene svg{height:100%;max-height:100%;min-height:0}
 
-</style><style>.guide-extra{font-size:clamp(11px,3vw,14px);line-height:1.4;margin-top:6px}.guide-extra p{margin:4px 0}.route-text{font-size:clamp(11px,3vw,14px);text-align:center;margin:0;line-height:1.35;color:#78526a}.route-shell .map-wrap svg{width:100%;height:100%}.phrase-option svg{max-height:100%;width:100%;height:100%}</style></head>
+</style><style>.guide-extra{font-size:clamp(11px,3vw,14px);line-height:1.4;margin-top:6px}.guide-extra p{margin:4px 0}.route-text{font-size:clamp(11px,3vw,14px);text-align:center;margin:0;line-height:1.35;color:#78526a}.route-shell .map-wrap svg{width:100%;height:100%}.phrase-option svg{max-height:100%;width:100%;height:100%}</style><style id="v17-dialogue-layout">
+/* Keep dialogue geometry stable while typewriter text changes. */
+#app .hud-tools{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important}
+#app .tool-btn,#app .hud-stars{font-size:clamp(11px,3.5vw,15px)!important;min-height:34px!important;letter-spacing:-.35px;padding:3px 4px!important}
+#screen .stage-shell:has(>.dialogue-box){height:100%;min-height:0;overflow:hidden}
+#screen .dialogue-box{box-sizing:border-box;height:clamp(130px,24dvh,190px)!important;min-height:clamp(130px,24dvh,190px)!important;max-height:clamp(130px,24dvh,190px)!important;flex:0 0 auto!important;overflow:hidden!important;justify-content:flex-start!important}
+#screen .dialogue-speaker{flex:0 0 auto;min-height:20px}
+#screen .dialogue-msg{flex:1 1 0;min-height:0;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;white-space:pre-line!important;word-break:keep-all!important;overflow-wrap:break-word!important}
+#screen .dialogue-next-row{flex:0 0 auto;min-height:20px;margin-top:4px}
+#screen .story-bottom{flex:0 0 auto!important}
+#screen .prologue-arena{flex:1 1 0;max-height:none;min-height:0}
+</style></head>
 <body>
 <canvas id="fx-canvas"></canvas>
 <div class="flash-screen" id="flash-screen"></div>
@@ -473,7 +484,7 @@ html, body, #screen, #screen *, button { touch-action: manipulation; }
     <div class="hud-tools">
       <button type="button" class="tool-btn" id="bgm-btn">🎵 배경음악</button>
       <button type="button" class="tool-btn on" id="sfx-btn">🔊 음소거</button>
-      <button type="button" class="tool-btn" id="home-btn">처음으로</button><button type="button" class="tool-btn" id="resume-btn">이어하기</button>
+      <button type="button" class="tool-btn" id="resume-btn">이어하기</button>
     </div>
   </header>
   <main id="screen"></main><nav id="visited-nav" aria-label="방문한 공간 이동" hidden></nav>
@@ -495,7 +506,7 @@ function playWin(){[523.25,659.25,783.99,1046.5].forEach((f,idx)=>setTimeout(()=
 function playCrash(){[480,340,220,140].forEach((f,idx)=>setTimeout(()=>playTone(f,.18,'sawtooth',.08),idx*65));}
 function tone(freq=523.25,dur=.12,type='triangle',vol=.075,force=false){playTone(freq,dur,type,vol,force);}
 function toggleOrgol(){bgmOn=!bgmOn; const btn=$('bgm-btn'); btn.textContent=bgmOn?C("m001"):C("m002"); btn.classList.toggle('on',bgmOn); if(orgolTimer){clearInterval(orgolTimer); orgolTimer=null;} if(bgmOn){ensureAudio(); orgolTimer=setInterval(()=>{if(!bgmOn||document.hidden)return; const noteFreq=TWINKLE_NOTES[orgolStep%TWINKLE_NOTES.length]; orgolStep++; if(noteFreq>0) playTone(noteFreq,.34,'sine',.035,true);},420);}}
-const bgmFile=new Audio('bgm.mp3');bgmFile.loop=true;bgmFile.volume=.35;$('bgm-btn').onclick=()=>{if(bgmOn){bgmFile.pause();toggleOrgol();return;}toggleOrgol();bgmFile.play().then(()=>{if(orgolTimer){clearInterval(orgolTimer);orgolTimer=null;}if(!bgmOn)bgmFile.pause()}).catch(()=>{});}; $('sfx-btn').onclick=()=>{sfxOn=!sfxOn; const btn=$('sfx-btn'); btn.textContent=sfxOn?C("m003"):C("m004"); btn.classList.toggle('on',sfxOn); if(sfxOn) playTone(660,.09);}; $('home-btn').onclick=()=>{if(confirm('처음부터 다시 시작할까요? 모은 별 조각은 초기화되고 기념품 수령 기록은 유지돼요.')){saved=null;try{localStorage.removeItem(SAVE)}catch(e){}restoreProgress();navigate('intro')}};$('resume-btn').onclick=()=>resumeProgress();$('home-btn').textContent=C('homeLabel');$('resume-btn').textContent=C('resumeLabel');
+const bgmFile=new Audio('bgm.mp3');bgmFile.loop=true;bgmFile.volume=.35;$('bgm-btn').onclick=()=>{if(bgmOn){bgmFile.pause();toggleOrgol();return;}toggleOrgol();bgmFile.play().then(()=>{if(orgolTimer){clearInterval(orgolTimer);orgolTimer=null;}if(!bgmOn)bgmFile.pause()}).catch(()=>{});}; $('sfx-btn').onclick=()=>{sfxOn=!sfxOn; const btn=$('sfx-btn'); btn.textContent=sfxOn?C("m003"):C("m004"); btn.classList.toggle('on',sfxOn); if(sfxOn) playTone(660,.09);}; $('resume-btn').onclick=()=>resumeProgress();$('resume-btn').textContent=C('resumeLabel');
 const CHAR={
 '해치':`<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M22 50 C10 43,10 56,20 59 C12 63,14 72,24 68 Z" fill="#D94E8A" stroke="#5A372C" stroke-width="3"/><path d="M26 38 C26 18,74 18,74 38 L77 88 C77 93,23 93,23 88 Z" fill="#F38EB8" stroke="#5A372C" stroke-width="3"/><circle cx="32" cy="24" r="7" fill="#2A9D9F" stroke="#5A372C" stroke-width="3"/><circle cx="68" cy="24" r="7" fill="#2A9D9F" stroke="#5A372C" stroke-width="3"/><path d="M32 22 Q50 4 68 22 L76 30 Q68 33 65 26 Q50 18 32 24 Z" fill="#D9383A" stroke="#5A372C" stroke-width="2.8"/><circle cx="77" cy="30" r="5" fill="#FFF" stroke="#5A372C" stroke-width="2.5"/><rect x="29" y="19" width="42" height="8" rx="4" fill="#FFF" stroke="#5A372C" stroke-width="2.5"/><rect x="37" y="34" width="5.5" height="9" rx="2.7" fill="#FFF" stroke="#5A372C" stroke-width="2"/><circle cx="39.8" cy="38.5" r="1.6" fill="#3B2820"/><rect x="57.5" y="34" width="5.5" height="9" rx="2.7" fill="#FFF" stroke="#5A372C" stroke-width="2"/><circle cx="60.2" cy="38.5" r="1.6" fill="#3B2820"/><rect x="45" y="37" width="10" height="6.5" rx="3" fill="#D9383A"/><path d="M34 48 Q50 53 66 48 Q62 61 50 61 Q38 61 34 48 Z" fill="#C94A76" stroke="#5A372C" stroke-width="2.5"/><polygon points="38,49 41,54 44,49" fill="#FFF"/><polygon points="56,49 59,54 62,49" fill="#FFF"/><circle cx="50" cy="69" r="5.5" fill="#2A9D9F"/><path d="M36 90 L36 78 C36 71,64 71,64 78 L64 90 Z" fill="#FFF"/></svg>`,
 '주작':`<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="58" rx="28" ry="26" fill="#EE6654" stroke="#5A372C" stroke-width="3"/><path d="M32 34 Q48 16 66 34 L74 42 Q66 45 63 38 Q48 30 32 36 Z" fill="#D9383A" stroke="#5A372C" stroke-width="2.8"/><circle cx="75" cy="42" r="5" fill="#FFF" stroke="#5A372C" stroke-width="2.5"/><rect x="29" y="31" width="40" height="8" rx="4" fill="#FFF" stroke="#5A372C" stroke-width="2.5"/><rect x="35" y="45" width="30" height="10" rx="2.5" fill="#FFF"/><line x1="33" y1="45" x2="67" y2="43" stroke="#C83232" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="49" r="2.2" fill="#3B2820"/><circle cx="56" cy="49" r="2.2" fill="#3B2820"/><ellipse cx="50" cy="61" rx="11" ry="7.5" fill="#FFD447" stroke="#5A372C" stroke-width="2.2"/></svg>`,
